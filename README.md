@@ -7,7 +7,7 @@ Project Based Learning (PBL) prototype for **Advanced Data Structures (`25CS2100
 ## Live Demo
 - **Interactive Web Simulator:** https://akshayavurumadla-18.github.io/smart-access-control-bit-manipulation/
 - **C Console Source:** [`smart_access_control.c`](./smart_access_control.c)
-- **Project Report PDF:** [`bit-manipulation-report.pdf`](./bit-manipulation-report.pdf)
+
 
 ## Team & Guidance
 - **V. Akshaya** (`25R11A6264`)
