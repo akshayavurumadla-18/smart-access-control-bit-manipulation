@@ -3,45 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Access Control System | Bit Manipulation Simulator</title>
+  <title>Smart Access Control System | Interactive Bit Manipulation Lab</title>
   <style>
     :root {
-      --bg: #0b0d10;
-      --surface: #14181f;
-      --surface-alt: #1b212b;
-      --border: #2a313d;
+      --bg: #090b0f;
+      --surface: #12161d;
+      --surface-alt: #1a202a;
+      --surface-deep: #0c0f14;
+      --border: #2a313e;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --gold: #d4a017;
+      --gold-bright: #f2c94c;
       --gold-soft: rgba(212, 160, 23, 0.14);
       --red: #e63946;
-      --red-soft: rgba(230, 57, 70, 0.14);
+      --red-soft: rgba(230, 57, 70, 0.15);
       --green: #2ea043;
+      --green-bright: #56d364;
       --green-soft: rgba(46, 160, 67, 0.16);
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
       --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background: radial-gradient(circle at top right, #1a1414 0%, var(--bg) 42%);
+      background:
+        radial-gradient(circle at top right, rgba(230, 57, 70, 0.12), transparent 36%),
+        radial-gradient(circle at top left, rgba(212, 160, 23, 0.10), transparent 32%),
+        var(--bg);
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.5;
       min-height: 100vh;
-      padding: 24px 16px 48px;
+      padding: 20px 14px 52px;
     }
 
-    .container { max-width: 1080px; margin: 0 auto; }
+    .container { max-width: 1180px; margin: 0 auto; }
 
+    /* Header */
     header {
+      background: linear-gradient(135deg, #161922 0%, #0e1116 100%);
       border: 1px solid var(--border);
       border-top: 3px solid var(--gold);
-      background: linear-gradient(135deg, #16181f 0%, #101217 100%);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 20px 24px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -54,72 +61,110 @@
       font-size: 0.72rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--gold);
+      color: var(--gold-bright);
       background: var(--gold-soft);
-      border: 1px solid rgba(212, 160, 23, 0.4);
+      border: 1px solid rgba(212, 160, 23, 0.42);
       padding: 3px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
+      font-weight: 600;
     }
 
-    h1 { font-size: 1.55rem; letter-spacing: -0.01em; }
-    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    h1 { font-size: 1.55rem; letter-spacing: -0.015em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .subtitle code {
+      font-family: var(--mono);
+      color: var(--gold-bright);
+      background: rgba(212, 160, 23, 0.1);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.85em;
+    }
+
     .meta {
       text-align: right;
       font-size: 0.8rem;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.65;
     }
     .meta strong { color: var(--text); }
 
-    .grid {
+    /* Grid Layout */
+    .grid-main {
       display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 18px;
-      margin-bottom: 18px;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 16px;
+      margin-bottom: 16px;
     }
 
-    @media (max-width: 860px) {
-      .grid { grid-template-columns: 1fr; }
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 920px) {
+      .grid-main, .grid-two { grid-template-columns: 1fr; }
       .meta { text-align: left; }
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 18px 20px;
     }
 
-    .card h2 {
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gold);
-      margin-bottom: 14px;
+    .card-head {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      margin-bottom: 14px;
     }
 
-    .stat-pill {
+    .card h2 {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    .pill {
       font-family: var(--mono);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text);
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 3px 8px;
-      text-transform: none;
-      letter-spacing: 0;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+    .pill.live {
+      color: var(--green-bright);
+      border-color: rgba(46, 160, 67, 0.5);
+      background: var(--green-soft);
+    }
+    .pill.waiting {
+      color: var(--gold-bright);
+      border-color: rgba(212, 160, 23, 0.5);
+      background: var(--gold-soft);
+    }
+    .pill.exited {
+      color: #ff8c95;
+      border-color: rgba(230, 57, 70, 0.5);
+      background: var(--red-soft);
     }
 
+    /* 5-bit Register */
     .bit-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     @media (max-width: 560px) {
@@ -133,217 +178,479 @@
       padding: 12px 8px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
       color: var(--text);
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
-
     .bit-card:hover { transform: translateY(-2px); border-color: var(--gold); }
     .bit-card.active {
       background: var(--green-soft);
-      border-color: var(--green);
+      border-color: rgba(46, 160, 67, 0.72);
     }
     .bit-card.denied {
       background: var(--red-soft);
       border-color: rgba(230, 57, 70, 0.45);
     }
-    .bit-pos { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .bit-card.flash {
+      animation: bitFlip 0.34s ease;
+    }
+
+    @keyframes bitFlip {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.06) rotateX(18deg); box-shadow: 0 0 0 2px var(--gold); }
+      100% { transform: scale(1); }
+    }
+
+    .bit-pos { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
     .bit-val {
       font-family: var(--mono);
       font-size: 2rem;
-      font-weight: 700;
-      margin: 4px 0;
-      line-height: 1.1;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      line-height: 1.05;
     }
-    .bit-card.active .bit-val { color: #56d364; }
-    .bit-card.denied .bit-val { color: #ff7b72; }
-    .bit-name { font-weight: 600; font-size: 0.88rem; }
-    .bit-weight { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .bit-card.active .bit-val { color: var(--green-bright); }
+    .bit-card.denied .bit-val { color: #ff7b86; }
+    .bit-name { font-weight: 700; font-size: 0.88rem; }
+    .bit-state { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+    .bit-card.active .bit-state { color: #8be29a; }
+    .bit-card.denied .bit-state { color: #f6a1a8; }
+    .bit-weight { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
 
+    /* Metrics */
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 9px;
+      margin-bottom: 14px;
     }
-
-    @media (max-width: 560px) {
-      .metrics { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 560px) { .metrics { grid-template-columns: repeat(2, 1fr); } }
 
     .metric-box {
-      background: #0f1319;
+      background: var(--surface-deep);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
+      border-radius: 9px;
+      padding: 9px 8px;
       text-align: center;
     }
-    .metric-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
-    .metric-value { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--gold); margin-top: 2px; }
+    .metric-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-value { font-family: var(--mono); font-size: 1.08rem; font-weight: 700; color: var(--gold-bright); margin-top: 2px; }
 
-    .controls-top {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-      align-items: center;
+    /* Direct Binary & Decimal Inputs */
+    .direct-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 12px;
+      background: var(--surface-deep);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    @media (max-width: 560px) { .direct-inputs { grid-template-columns: 1fr; } }
+
+    .input-group label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .input-inline { display: flex; gap: 6px; }
+    .input-inline input {
+      flex: 1;
+      min-width: 0;
+      background: #07090d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .input-inline input:focus { border-color: var(--gold); }
+    .input-err {
+      font-size: 0.72rem;
+      color: #ff8c95;
+      min-height: 16px;
+      margin-top: 3px;
     }
 
-    .controls-top label { font-size: 0.85rem; color: var(--muted); }
+    /* Controls */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .control-bar label { font-size: 0.84rem; color: var(--muted); }
 
     select {
-      background: #0f1319;
+      background: var(--surface-deep);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 8px 12px;
-      font-size: 0.9rem;
-      min-width: 190px;
+      font-size: 0.88rem;
+      min-width: 215px;
       cursor: pointer;
     }
-
-    .btn-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    select:focus { outline: none; border-color: var(--gold); }
 
     button {
       font-family: var(--sans);
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      padding: 9px 12px;
+      padding: 8px 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
     }
+    button:hover:not(:disabled) { border-color: var(--gold); background: #232a38; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    button:hover { border-color: var(--gold); background: #222936; }
-    .btn-grant { border-color: rgba(46, 160, 67, 0.55); background: rgba(46, 160, 67, 0.14); }
-    .btn-grant:hover { background: rgba(46, 160, 67, 0.28); }
-    .btn-revoke { border-color: rgba(230, 57, 70, 0.55); background: rgba(230, 57, 70, 0.14); }
-    .btn-revoke:hover { background: rgba(230, 57, 70, 0.28); }
-    .btn-gold { border-color: rgba(212, 160, 23, 0.65); background: var(--gold-soft); color: #f6d57a; }
-    .btn-gold:hover { background: rgba(212, 160, 23, 0.26); }
+    .btn-grant { border-color: rgba(46, 160, 67, 0.58); background: rgba(46, 160, 67, 0.14); color: #b9f5c2; }
+    .btn-grant:hover:not(:disabled) { background: rgba(46, 160, 67, 0.28); border-color: var(--green-bright); }
+    .btn-revoke { border-color: rgba(230, 57, 70, 0.58); background: rgba(230, 57, 70, 0.14); color: #ffc2c7; }
+    .btn-revoke:hover:not(:disabled) { background: rgba(230, 57, 70, 0.28); border-color: #ff6b77; }
+    .btn-gold { border-color: rgba(212, 160, 23, 0.65); background: var(--gold-soft); color: var(--gold-bright); }
+    .btn-gold:hover:not(:disabled) { background: rgba(212, 160, 23, 0.26); }
+    .btn-sm { padding: 5px 9px; font-size: 0.74rem; border-radius: 6px; }
 
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(126px, 1fr));
       gap: 8px;
-      padding-top: 10px;
+      margin-bottom: 12px;
+    }
+
+    .sub-section {
       border-top: 1px solid var(--border);
+      padding-top: 12px;
+      margin-top: 12px;
     }
-
-    .trace-box {
-      background: #0d1016;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 14px;
-      font-family: var(--mono);
-      font-size: 0.84rem;
-      margin-bottom: 14px;
+    .sub-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 600;
     }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
 
-    .trace-row {
+    /* Interactive C Console Terminal */
+    .console-wrap {
       display: flex;
-      justify-content: space-between;
-      padding: 4px 0;
-      border-bottom: 1px dashed #232a35;
+      flex-direction: column;
+      height: 100%;
     }
-    .trace-row:last-child { border-bottom: none; }
-    .trace-key { color: var(--muted); }
-    .trace-val { color: var(--text); font-weight: 600; letter-spacing: 0.1em; }
-    .trace-code {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 6px;
-      background: var(--gold-soft);
-      color: #f6d57a;
-      border: 1px solid rgba(212, 160, 23, 0.3);
-      font-size: 0.8rem;
-      word-break: break-word;
-    }
-
     .console {
-      background: #090b0f;
+      background: #07090d;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px 10px 0 0;
       padding: 12px;
       font-family: var(--mono);
-      font-size: 0.8rem;
-      color: #d1d5db;
-      height: 220px;
+      font-size: 0.79rem;
+      line-height: 1.5;
+      color: #d6dae0;
+      height: 330px;
       overflow-y: auto;
       white-space: pre-wrap;
+      word-break: break-word;
     }
+    .console .c-sys { color: var(--gold-bright); }
+    .console .c-in { color: #79c0ff; }
+    .console .c-ok { color: var(--green-bright); }
+    .console .c-err { color: #ff7b86; }
+    .console .c-dim { color: #7d8590; }
 
-    .note {
+    .term-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0d1118;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      padding: 8px 10px;
+    }
+    .term-prompt {
+      font-family: var(--mono);
       font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 8px;
+      color: var(--gold-bright);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .term-input {
+      flex: 1;
+      min-width: 60px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 0.85rem;
+    }
+    .term-input::placeholder { color: #5b6472; }
+
+    .quick-bar {
+      margin-top: 10px;
+    }
+    .quick-chip {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 5px 9px;
+      background: #141923;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: #e5e7eb;
+    }
+    .quick-chip:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: var(--gold-bright);
     }
 
-    table {
+    /* Visual Bit-by-Bit Tracer */
+    .trace-grid {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.82rem;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      margin-bottom: 10px;
     }
-    th, td {
-      padding: 7px 8px;
+    .trace-grid th, .trace-grid td {
+      border: 1px solid #242b38;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .trace-grid th {
+      background: #0f131a;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .trace-grid td.row-lbl {
+      text-align: left;
+      color: var(--muted);
+      background: #0d1118;
+      font-size: 0.75rem;
+      width: 105px;
+      white-space: nowrap;
+    }
+    .trace-grid td.target-col, .trace-grid th.target-col {
+      border-color: var(--gold);
+      background: rgba(212, 160, 23, 0.14);
+      color: var(--gold-bright);
+      font-weight: 800;
+    }
+    .trace-grid td.bit-on { color: var(--green-bright); }
+    .trace-grid td.bit-off { color: #8c95a3; }
+
+    .code-line {
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 160, 23, 0.35);
+      color: var(--gold-bright);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 8px 11px;
+      border-radius: 7px;
+      margin-bottom: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .trace-explain { font-size: 0.83rem; color: #d1d5db; }
+
+    /* Stepper */
+    .step-tracker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 560px) { .step-tracker { grid-template-columns: 1fr 1fr; } }
+
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-deep);
+      border-radius: 7px;
+      padding: 6px 7px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .step-pill.done {
+      border-color: rgba(46, 160, 67, 0.45);
+      color: #9be9a8;
+      background: rgba(46, 160, 67, 0.08);
+    }
+    .step-pill.current {
+      border-color: var(--gold);
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      font-weight: 700;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: 7px;
+      background: var(--surface-deep);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      color: var(--gold-bright);
+      background: var(--gold-soft);
+      border-color: rgba(212, 160, 23, 0.6);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+      min-width: 440px;
+    }
+    table.ref-table th, table.ref-table td {
+      padding: 8px 10px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    th { color: var(--gold); font-weight: 600; background: #10141b; }
-    td code {
+    table.ref-table th {
+      color: var(--gold-bright);
+      background: var(--surface-deep);
+      font-weight: 600;
+    }
+    table.ref-table td code {
       font-family: var(--mono);
-      color: #f6d57a;
-      font-size: 0.8rem;
+      color: var(--gold-bright);
+      font-size: 0.79rem;
+    }
+    table.ref-table tr.hl-row {
+      background: rgba(212, 160, 23, 0.16);
+      outline: 1px solid var(--gold);
     }
 
+    .code-viewer {
+      background: #07090d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: #d6dae0;
+      max-height: 380px;
+      overflow: auto;
+      white-space: pre;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .info-tile {
+      background: var(--surface-deep);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+    }
+    .info-tile h3 { font-size: 0.84rem; color: var(--gold-bright); margin-bottom: 4px; }
+    .info-tile p { font-size: 0.8rem; color: #c7cdd6; }
+
     .disclaimer {
-      margin-top: 18px;
-      border: 1px solid rgba(230, 57, 70, 0.35);
+      border: 1px solid rgba(230, 57, 70, 0.4);
       background: var(--red-soft);
       border-radius: 10px;
-      padding: 12px 16px;
-      font-size: 0.82rem;
-      color: #f8d7da;
+      padding: 11px 15px;
+      font-size: 0.81rem;
+      color: #fbd5d8;
+      margin-bottom: 14px;
     }
 
     footer {
-      margin-top: 18px;
       text-align: center;
       color: var(--muted);
       font-size: 0.78rem;
     }
-    footer a { color: var(--gold); text-decoration: none; }
+    footer a { color: var(--gold-bright); text-decoration: none; }
     footer a:hover { text-decoration: underline; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: 340px;
+      padding: 12px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #141820;
+      color: var(--text);
+      font-size: 0.84rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.ok { border-color: var(--green); background: #0e1f13; }
+    .toast.deny { border-color: var(--red); background: #221014; }
+    .toast.info { border-color: var(--gold); background: #1c180c; }
+    .toast strong { display: block; margin-bottom: 2px; font-size: 0.82rem; letter-spacing: 0.03em; }
+    .toast.ok strong { color: var(--green-bright); }
+    .toast.deny strong { color: #ff7b86; }
+    .toast.info strong { color: var(--gold-bright); }
+
+    .note { font-size: 0.77rem; color: var(--muted); margin-top: 7px; }
+    ul.clean { padding-left: 18px; font-size: 0.83rem; color: #d1d5db; line-height: 1.7; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <span class="badge">GCET • Cyber Security PBL (25CS21001)</span>
+        <span class="badge">GCET &bull; Cyber Security PBL (25CS21001)</span>
         <h1>Smart Access Control System</h1>
-        <p class="subtitle">Interactive 5-bit permission register demonstrating C bitwise operators: <code>|</code>, <code>&amp;</code>, <code>~</code>, <code>^</code>, and <code>&lt;&lt;</code></p>
+        <p class="subtitle">Interactive 5-bit permission register &amp; live <code>stdin</code> C console simulator using <code>|</code>, <code>&amp;</code>, <code>~</code>, <code>^</code>, and <code>&lt;&lt;</code></p>
       </div>
       <div class="meta">
         <div><strong>Authors:</strong> V. Akshaya (25R11A6264) &amp; K. Vaishnavi (25R11A62634)</div>
         <div><strong>Guide:</strong> Ms. D Subhashini, Sr. Assistant Professor</div>
-        <div><strong>Dept:</strong> CSE – Cyber Security • II Yr I Sem (2026–2027)</div>
+        <div><strong>Dept:</strong> CSE &ndash; Cyber Security &bull; II Yr I Sem (2026&ndash;2027)</div>
       </div>
     </header>
 
-    <div class="grid">
+    <!-- Primary Workspace: Register + Interactive Stdin Terminal -->
+    <div class="grid-main">
       <section class="card">
-        <h2>
-          <span>5-Bit Permission Register</span>
-          <span class="stat-pill" id="complexityBadge">Time Complexity: O(1)</span>
-        </h2>
+        <div class="card-head">
+          <h2>5-Bit Permission Register</h2>
+          <span class="pill" id="complexityBadge">Complexity: O(1)</span>
+        </div>
 
         <div class="bit-row" id="bitRow"></div>
 
@@ -366,226 +673,10 @@
           </div>
         </div>
 
-        <div class="controls-top">
-          <label for="permSelect"><strong>Target Permission:</strong></label>
-          <select id="permSelect">
-            <option value="0">0 — Read (mask: 00001 / 1)</option>
-            <option value="1">1 — Write (mask: 00010 / 2)</option>
-            <option value="2">2 — Execute (mask: 00100 / 4)</option>
-            <option value="3">3 — Delete (mask: 01000 / 8)</option>
-            <option value="4">4 — Share (mask: 10000 / 16)</option>
-          </select>
-        </div>
-
-        <div class="btn-grid">
-          <button class="btn-grant" onclick="applyOp('grant')">1. Grant (OR |)</button>
-          <button class="btn-revoke" onclick="applyOp('revoke')">2. Revoke (~ &amp;)</button>
-          <button onclick="applyOp('toggle')">3. Toggle (XOR ^)</button>
-          <button onclick="applyOp('check')">4. Check (AND &amp;)</button>
-          <button class="btn-gold" onclick="applyOp('display')">5. Display All</button>
-        </div>
-
-        <div class="preset-row">
-          <button class="btn-gold" id="workedBtn" onclick="stepWorkedExample()">Step Worked Example (Sec 4.2): 0/5</button>
-          <button onclick="loadSample00111()">Load Sample (00111)</button>
-          <button onclick="resetSystem()">Reset (00000)</button>
-        </div>
-        <p class="note">Tip: Click any bit card above to toggle that permission immediately, or step through the report's worked sequence.</p>
-      </section>
-
-      <section class="card">
-        <h2><span>Last Bitwise Operation Trace</span></h2>
-        <div class="trace-box" id="traceBox">
-          <div class="trace-row"><span class="trace-key">Action</span><span class="trace-val" id="trAction">Initialized</span></div>
-          <div class="trace-row"><span class="trace-key">Before</span><span class="trace-val" id="trBefore">00000</span></div>
-          <div class="trace-row"><span class="trace-key" id="trMaskLabel">Mask (1U &lt;&lt; pos)</span><span class="trace-val" id="trMask">00000</span></div>
-          <div class="trace-row"><span class="trace-key">After / Result</span><span class="trace-val" id="trAfter">00000</span></div>
-          <div class="trace-code" id="trCode">unsigned int permissions = 0;</div>
-        </div>
-
-        <h2>
-          <span>Simulated C Console</span>
-          <button style="padding: 3px 8px; font-size: 0.72rem;" onclick="clearConsole()">Clear</button>
-        </h2>
-        <div class="console" id="consoleLog"></div>
-      </section>
-    </div>
-
-    <div class="grid">
-      <section class="card">
-        <h2><span>Bitwise Operator Reference</span></h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Operation</th>
-              <th>Operator</th>
-              <th>C Expression</th>
-              <th>Time</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>Grant</td><td>OR (<code>|</code>)</td><td><code>permissions = permissions | mask;</code></td><td>O(1)</td></tr>
-            <tr><td>Revoke</td><td>NOT + AND (<code>~ &amp;</code>)</td><td><code>permissions = permissions &amp; (~mask);</code></td><td>O(1)</td></tr>
-            <tr><td>Toggle</td><td>XOR (<code>^</code>)</td><td><code>permissions = permissions ^ mask;</code></td><td>O(1)</td></tr>
-            <tr><td>Check</td><td>AND (<code>&amp;</code>)</td><td><code>if (permissions &amp; mask)</code></td><td>O(1)</td></tr>
-            <tr><td>Display All</td><td>Loop + AND</td><td><code>for (i = 0; i &lt; 5; i++)</code></td><td>O(n)</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="card">
-        <h2><span>Truth Table</span></h2>
-        <table>
-          <thead>
-            <tr><th>A</th><th>B</th><th>A | B</th><th>A &amp; B</th><th>A ^ B</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-            <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
-            <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
-            <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Unary NOT (<code>~</code>): <code>~0 = 1</code> and <code>~1 = 0</code>. In a full <code>unsigned int</code>, <code>~mask</code> sets all upper bits to 1; the 5-bit view above masks to positions 0–4.</p>
-      </section>
-    </div>
-
-    <div class="disclaimer">
-      <strong>Educational Scope Notice:</strong> This simulator models one user's permission flags in browser memory only, matching the C console demonstration. It does not perform authentication, persist permissions after refresh, or enforce real file-system access control.
-    </div>
-
-    <footer>
-      Source code &amp; report:
-      <a href="smart_access_control.c">smart_access_control.c</a> •
-      <a href="bit-manipulation-report.pdf">PBL Report PDF</a> •
-      Geethanjali College of Engineering and Technology (Autonomous)
-    </footer>
-  </div>
-
-  <script>
-    const PERMS = [
-      { pos: 0, name: "Read",    value: 1 },
-      { pos: 1, name: "Write",   value: 2 },
-      { pos: 2, name: "Execute", value: 4 },
-      { pos: 3, name: "Delete",  value: 8 },
-      { pos: 4, name: "Share",   value: 16 }
-    ];
-
-    const WORKED_STEPS = [
-      { op: "grant",  pos: 0, label: "Grant Read" },
-      { op: "grant",  pos: 1, label: "Grant Write" },
-      { op: "revoke", pos: 0, label: "Revoke Read" },
-      { op: "toggle", pos: 2, label: "Toggle Execute" },
-      { op: "check",  pos: 1, label: "Check Write" }
-    ];
-
-    let permissions = 0;
-    let workedIndex = 0;
-
-    function toBin5(n) {
-      return (n & 31).toString(2).padStart(5, "0");
-    }
-
-    function toHex2(n) {
-      return "0x" + (n & 31).toString(16).toUpperCase().padStart(2, "0");
-    }
-
-    function logLine(text) {
-      const box = document.getElementById("consoleLog");
-      box.textContent += text + "\n";
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function clearConsole() {
-      document.getElementById("consoleLog").textContent = "";
-      logLine("====================================");
-      logLine("    SMART ACCESS CONTROL SYSTEM     ");
-      logLine("====================================");
-    }
-
-    function setTrace(action, before, maskLabel, maskText, after, code, complexity) {
-      document.getElementById("trAction").textContent = action;
-      document.getElementById("trBefore").textContent = before;
-      document.getElementById("trMaskLabel").textContent = maskLabel;
-      document.getElementById("trMask").textContent = maskText;
-      document.getElementById("trAfter").textContent = after;
-      document.getElementById("trCode").textContent = code;
-      document.getElementById("complexityBadge").textContent = "Time Complexity: " + complexity;
-    }
-
-    function renderBits() {
-      const row = document.getElementById("bitRow");
-      row.innerHTML = "";
-      let activeCount = 0;
-
-      // Render MSB (Bit 4: Share) down to LSB (Bit 0: Read)
-      for (let i = PERMS.length - 1; i >= 0; i--) {
-        const p = PERMS[i];
-        const isSet = (permissions & (1 << p.pos)) !== 0;
-        if (isSet) activeCount++;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "bit-card " + (isSet ? "active" : "denied");
-        btn.onclick = () => {
-          document.getElementById("permSelect").value = String(p.pos);
-          applyOp("toggle", p.pos);
-        };
-
-        const posEl = document.createElement("div");
-        posEl.className = "bit-pos";
-        posEl.textContent = "Bit " + p.pos;
-
-        const valEl = document.createElement("div");
-        valEl.className = "bit-val";
-        valEl.textContent = isSet ? "1" : "0";
-
-        const nameEl = document.createElement("div");
-        nameEl.className = "bit-name";
-        nameEl.textContent = p.name;
-
-        const weightEl = document.createElement("div");
-        weightEl.className = "bit-weight";
-        weightEl.textContent = "Val " + p.value + " (" + toBin5(p.value) + ")";
-
-        btn.append(posEl, valEl, nameEl, weightEl);
-        row.appendChild(btn);
-      }
-
-      document.getElementById("binVal").textContent = toBin5(permissions);
-      document.getElementById("decVal").textContent = String(permissions);
-      document.getElementById("hexVal").textContent = toHex2(permissions);
-      document.getElementById("activeCount").textContent = activeCount + " / 5";
-    }
-
-    function applyOp(op, explicitPos) {
-      const pos = explicitPos !== undefined
-        ? explicitPos
-        : parseInt(document.getElementById("permSelect").value, 10);
-      const p = PERMS[pos];
-      const before = permissions;
-      const mask = (1 << pos) >>> 0;
-
-      if (op === "grant") {
-        permissions = (permissions | mask) & 31;
-        setTrace(
-          "Grant " + p.name,
-          toBin5(before),
-          "Mask (1U << " + pos + ")",
-          toBin5(mask),
-          toBin5(permissions),
-          "mask = 1U << " + pos + "; permissions = permissions | mask;",
-          "O(1)"
-        );
-        logLine("> Choice: 1 | Pos: " + pos + " (" + p.name + ")");
-        logLine("Permission Granted Successfully! (Binary: " + toBin5(permissions) + ")");
-      } else if (op === "revoke") {
-        const inv5 = (~mask) & 31;
-        permissions = (permissions & (~mask)) & 31;
-        setTrace(
-          "Revoke " + p.name,
-          toBin5(before),
-          "~Mask (5-bit view)",
-          toBin5(inv5) + "*",
-          toBin5(permissions),
-          "mask = 1U << " + pos + "; permissions = permissions & (~mask);",
+        <!-- Direct Binary & Decimal Inputs -->
+        <div class="direct-inputs">
+          <div class="input-group">
+            <label for="binInput">Direct Binary Input (00000 &ndash; 11111)</label>
+            <div class="input-inline">
+              <input id="binInput" type="text" maxlength="5" inputmode="numeric" placeholder="e.g. 00111" autocomplete="off" />
+              <button type="button" class="btn-gold btn-sm" id="appl
