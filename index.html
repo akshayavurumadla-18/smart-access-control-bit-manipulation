@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Access Control System | Bit Manipulation Simulator</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --surface: #14181f;
+      --surface-alt: #1b212b;
+      --border: #2a313d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #d4a017;
+      --gold-soft: rgba(212, 160, 23, 0.14);
+      --red: #e63946;
+      --red-soft: rgba(230, 57, 70, 0.14);
+      --green: #2ea043;
+      --green-soft: rgba(46, 160, 67, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at top right, #1a1414 0%, var(--bg) 42%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    header {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--gold);
+      background: linear-gradient(135deg, #16181f 0%, #101217 100%);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(212, 160, 23, 0.4);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 1.55rem; letter-spacing: -0.01em; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .meta {
+      text-align: right;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .meta strong { color: var(--text); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .meta { text-align: left; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .bit-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .bit-row { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .bit-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+      color: var(--text);
+    }
+
+    .bit-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .bit-card.active {
+      background: var(--green-soft);
+      border-color: var(--green);
+    }
+    .bit-card.denied {
+      background: var(--red-soft);
+      border-color: rgba(230, 57, 70, 0.45);
+    }
+    .bit-pos { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+    .bit-val {
+      font-family: var(--mono);
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 4px 0;
+      line-height: 1.1;
+    }
+    .bit-card.active .bit-val { color: #56d364; }
+    .bit-card.denied .bit-val { color: #ff7b72; }
+    .bit-name { font-weight: 600; font-size: 0.88rem; }
+    .bit-weight { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 560px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .metric-box {
+      background: #0f1319;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-value { font-family: var(--mono); font-size: 1.1rem; font-weight: 700; color: var(--gold); margin-top: 2px; }
+
+    .controls-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .controls-top label { font-size: 0.85rem; color: var(--muted); }
+
+    select {
+      background: #0f1319;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      min-width: 190px;
+      cursor: pointer;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover { border-color: var(--gold); background: #222936; }
+    .btn-grant { border-color: rgba(46, 160, 67, 0.55); background: rgba(46, 160, 67, 0.14); }
+    .btn-grant:hover { background: rgba(46, 160, 67, 0.28); }
+    .btn-revoke { border-color: rgba(230, 57, 70, 0.55); background: rgba(230, 57, 70, 0.14); }
+    .btn-revoke:hover { background: rgba(230, 57, 70, 0.28); }
+    .btn-gold { border-color: rgba(212, 160, 23, 0.65); background: var(--gold-soft); color: #f6d57a; }
+    .btn-gold:hover { background: rgba(212, 160, 23, 0.26); }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .trace-box {
+      background: #0d1016;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+    }
+
+    .trace-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed #232a35;
+    }
+    .trace-row:last-child { border-bottom: none; }
+    .trace-key { color: var(--muted); }
+    .trace-val { color: var(--text); font-weight: 600; letter-spacing: 0.1em; }
+    .trace-code {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      color: #f6d57a;
+      border: 1px solid rgba(212, 160, 23, 0.3);
+      font-size: 0.8rem;
+      word-break: break-word;
+    }
+
+    .console {
+      background: #090b0f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: #d1d5db;
+      height: 220px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--gold); font-weight: 600; background: #10141b; }
+    td code {
+      font-family: var(--mono);
+      color: #f6d57a;
+      font-size: 0.8rem;
+    }
+
+    .disclaimer {
+      margin-top: 18px;
+      border: 1px solid rgba(230, 57, 70, 0.35);
+      background: var(--red-soft);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: #f8d7da;
+    }
+
+    footer {
+      margin-top: 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">GCET • Cyber Security PBL (25CS21001)</span>
+        <h1>Smart Access Control System</h1>
+        <p class="subtitle">Interactive 5-bit permission register demonstrating C bitwise operators: <code>|</code>, <code>&amp;</code>, <code>~</code>, <code>^</code>, and <code>&lt;&lt;</code></p>
+      </div>
+      <div class="meta">
+        <div><strong>Authors:</strong> V. Akshaya (25R11A6264) &amp; K. Vaishnavi (25R11A62634)</div>
+        <div><strong>Guide:</strong> Ms. D Subhashini, Sr. Assistant Professor</div>
+        <div><strong>Dept:</strong> CSE – Cyber Security • II Yr I Sem (2026–2027)</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>
+          <span>5-Bit Permission Register</span>
+          <span class="stat-pill" id="complexityBadge">Time Complexity: O(1)</span>
+        </h2>
+
+        <div class="bit-row" id="bitRow"></div>
+
+        <div class="metrics">
+          <div class="metric-box">
+            <div class="metric-label">Binary (5-bit)</div>
+            <div class="metric-value" id="binVal">00000</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Decimal</div>
+            <div class="metric-value" id="decVal">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Hex</div>
+            <div class="metric-value" id="hexVal">0x00</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Active Flags</div>
+            <div class="metric-value" id="activeCount">0 / 5</div>
+          </div>
+        </div>
+
+        <div class="controls-top">
+          <label for="permSelect"><strong>Target Permission:</strong></label>
+          <select id="permSelect">
+            <option value="0">0 — Read (mask: 00001 / 1)</option>
+            <option value="1">1 — Write (mask: 00010 / 2)</option>
+            <option value="2">2 — Execute (mask: 00100 / 4)</option>
+            <option value="3">3 — Delete (mask: 01000 / 8)</option>
+            <option value="4">4 — Share (mask: 10000 / 16)</option>
+          </select>
+        </div>
+
+        <div class="btn-grid">
+          <button class="btn-grant" onclick="applyOp('grant')">1. Grant (OR |)</button>
+          <button class="btn-revoke" onclick="applyOp('revoke')">2. Revoke (~ &amp;)</button>
+          <button onclick="applyOp('toggle')">3. Toggle (XOR ^)</button>
+          <button onclick="applyOp('check')">4. Check (AND &amp;)</button>
+          <button class="btn-gold" onclick="applyOp('display')">5. Display All</button>
+        </div>
+
+        <div class="preset-row">
+          <button class="btn-gold" id="workedBtn" onclick="stepWorkedExample()">Step Worked Example (Sec 4.2): 0/5</button>
+          <button onclick="loadSample00111()">Load Sample (00111)</button>
+          <button onclick="resetSystem()">Reset (00000)</button>
+        </div>
+        <p class="note">Tip: Click any bit card above to toggle that permission immediately, or step through the report's worked sequence.</p>
+      </section>
+
+      <section class="card">
+        <h2><span>Last Bitwise Operation Trace</span></h2>
+        <div class="trace-box" id="traceBox">
+          <div class="trace-row"><span class="trace-key">Action</span><span class="trace-val" id="trAction">Initialized</span></div>
+          <div class="trace-row"><span class="trace-key">Before</span><span class="trace-val" id="trBefore">00000</span></div>
+          <div class="trace-row"><span class="trace-key" id="trMaskLabel">Mask (1U &lt;&lt; pos)</span><span class="trace-val" id="trMask">00000</span></div>
+          <div class="trace-row"><span class="trace-key">After / Result</span><span class="trace-val" id="trAfter">00000</span></div>
+          <div class="trace-code" id="trCode">unsigned int permissions = 0;</div>
+        </div>
+
+        <h2>
+          <span>Simulated C Console</span>
+          <button style="padding: 3px 8px; font-size: 0.72rem;" onclick="clearConsole()">Clear</button>
+        </h2>
+        <div class="console" id="consoleLog"></div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2><span>Bitwise Operator Reference</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Operator</th>
+              <th>C Expression</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Grant</td><td>OR (<code>|</code>)</td><td><code>permissions = permissions | mask;</code></td><td>O(1)</td></tr>
+            <tr><td>Revoke</td><td>NOT + AND (<code>~ &amp;</code>)</td><td><code>permissions = permissions &amp; (~mask);</code></td><td>O(1)</td></tr>
+            <tr><td>Toggle</td><td>XOR (<code>^</code>)</td><td><code>permissions = permissions ^ mask;</code></td><td>O(1)</td></tr>
+            <tr><td>Check</td><td>AND (<code>&amp;</code>)</td><td><code>if (permissions &amp; mask)</code></td><td>O(1)</td></tr>
+            <tr><td>Display All</td><td>Loop + AND</td><td><code>for (i = 0; i &lt; 5; i++)</code></td><td>O(n)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2><span>Truth Table</span></h2>
+        <table>
+          <thead>
+            <tr><th>A</th><th>B</th><th>A | B</th><th>A &amp; B</th><th>A ^ B</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+            <tr><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td></tr>
+            <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Unary NOT (<code>~</code>): <code>~0 = 1</code> and <code>~1 = 0</code>. In a full <code>unsigned int</code>, <code>~mask</code> sets all upper bits to 1; the 5-bit view above masks to positions 0–4.</p>
+      </section>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Educational Scope Notice:</strong> This simulator models one user's permission flags in browser memory only, matching the C console demonstration. It does not perform authentication, persist permissions after refresh, or enforce real file-system access control.
+    </div>
+
+    <footer>
+      Source code &amp; report:
+      <a href="smart_access_control.c">smart_access_control.c</a> •
+      <a href="bit-manipulation-report.pdf">PBL Report PDF</a> •
+      Geethanjali College of Engineering and Technology (Autonomous)
+    </footer>
+  </div>
+
+  <script>
+    const PERMS = [
+      { pos: 0, name: "Read",    value: 1 },
+      { pos: 1, name: "Write",   value: 2 },
+      { pos: 2, name: "Execute", value: 4 },
+      { pos: 3, name: "Delete",  value: 8 },
+      { pos: 4, name: "Share",   value: 16 }
+    ];
+
+    const WORKED_STEPS = [
+      { op: "grant",  pos: 0, label: "Grant Read" },
+      { op: "grant",  pos: 1, label: "Grant Write" },
+      { op: "revoke", pos: 0, label: "Revoke Read" },
+      { op: "toggle", pos: 2, label: "Toggle Execute" },
+      { op: "check",  pos: 1, label: "Check Write" }
+    ];
+
+    let permissions = 0;
+    let workedIndex = 0;
+
+    function toBin5(n) {
+      return (n & 31).toString(2).padStart(5, "0");
+    }
+
+    function toHex2(n) {
+      return "0x" + (n & 31).toString(16).toUpperCase().padStart(2, "0");
+    }
+
+    function logLine(text) {
+      const box = document.getElementById("consoleLog");
+      box.textContent += text + "\n";
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearConsole() {
+      document.getElementById("consoleLog").textContent = "";
+      logLine("====================================");
+      logLine("    SMART ACCESS CONTROL SYSTEM     ");
+      logLine("====================================");
+    }
+
+    function setTrace(action, before, maskLabel, maskText, after, code, complexity) {
+      document.getElementById("trAction").textContent = action;
+      document.getElementById("trBefore").textContent = before;
+      document.getElementById("trMaskLabel").textContent = maskLabel;
+      document.getElementById("trMask").textContent = maskText;
+      document.getElementById("trAfter").textContent = after;
+      document.getElementById("trCode").textContent = code;
+      document.getElementById("complexityBadge").textContent = "Time Complexity: " + complexity;
+    }
+
+    function renderBits() {
+      const row = document.getElementById("bitRow");
+      row.innerHTML = "";
+      let activeCount = 0;
+
+      // Render MSB (Bit 4: Share) down to LSB (Bit 0: Read)
+      for (let i = PERMS.length - 1; i >= 0; i--) {
+        const p = PERMS[i];
+        const isSet = (permissions & (1 << p.pos)) !== 0;
+        if (isSet) activeCount++;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bit-card " + (isSet ? "active" : "denied");
+        btn.onclick = () => {
+          document.getElementById("permSelect").value = String(p.pos);
+          applyOp("toggle", p.pos);
+        };
+
+        const posEl = document.createElement("div");
+        posEl.className = "bit-pos";
+        posEl.textContent = "Bit " + p.pos;
+
+        const valEl = document.createElement("div");
+        valEl.className = "bit-val";
+        valEl.textContent = isSet ? "1" : "0";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "bit-name";
+        nameEl.textContent = p.name;
+
+        const weightEl = document.createElement("div");
+        weightEl.className = "bit-weight";
+        weightEl.textContent = "Val " + p.value + " (" + toBin5(p.value) + ")";
+
+        btn.append(posEl, valEl, nameEl, weightEl);
+        row.appendChild(btn);
+      }
+
+      document.getElementById("binVal").textContent = toBin5(permissions);
+      document.getElementById("decVal").textContent = String(permissions);
+      document.getElementById("hexVal").textContent = toHex2(permissions);
+      document.getElementById("activeCount").textContent = activeCount + " / 5";
+    }
+
+    function applyOp(op, explicitPos) {
+      const pos = explicitPos !== undefined
+        ? explicitPos
+        : parseInt(document.getElementById("permSelect").value, 10);
+      const p = PERMS[pos];
+      const before = permissions;
+      const mask = (1 << pos) >>> 0;
+
+      if (op === "grant") {
+        permissions = (permissions | mask) & 31;
+        setTrace(
+          "Grant " + p.name,
+          toBin5(before),
+          "Mask (1U << " + pos + ")",
+          toBin5(mask),
+          toBin5(permissions),
+          "mask = 1U << " + pos + "; permissions = permissions | mask;",
+          "O(1)"
+        );
+        logLine("> Choice: 1 | Pos: " + pos + " (" + p.name + ")");
+        logLine("Permission Granted Successfully! (Binary: " + toBin5(permissions) + ")");
+      } else if (op === "revoke") {
+        const inv5 = (~mask) & 31;
+        permissions = (permissions & (~mask)) & 31;
+        setTrace(
+          "Revoke " + p.name,
+          toBin5(before),
+          "~Mask (5-bit view)",
+          toBin5(inv5) + "*",
+          toBin5(permissions),
+          "mask = 1U << " + pos + "; permissions = permissions & (~mask);",
