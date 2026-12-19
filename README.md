@@ -1,5 +1,4 @@
-# smart-access-control-bit-manipulation
-Interactive 5-bit smart access control system built in c and html/js for ads 
+
 # Smart Access Control System Using Bit Manipulation
 
 Project Based Learning (PBL) prototype for **Advanced Data Structures (`25CS21001`)** — II Year I Semester, B.Tech CSE (Cyber Security), 2026–2027, **Geethanjali College of Engineering and Technology (Autonomous)**.
